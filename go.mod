@@ -1,4 +1,4 @@
-module github.com/dav-m85/mapper
+module github.com/fabienjuif/mapper
 
 go 1.24.6
 
