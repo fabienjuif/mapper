@@ -9,32 +9,32 @@ package mapper
 //
 //	var mymapper = Mapper()
 //	mymapper.Comma = ','
-func (m *mapper) SetOptions(opts ...MapperOption) *mapper {
+func (m *Mapper) SetOptions(opts ...MapperOption) *Mapper {
 	for _, opt := range opts {
 		opt(m)
 	}
 	return m
 }
 
-type MapperOption func(m *mapper)
+type MapperOption func(m *Mapper)
 
 func WithFieldMapper(fm FieldMapper) MapperOption {
 	if fm == nil {
 		fm = Direct
 	}
-	return func(m *mapper) {
+	return func(m *Mapper) {
 		m.FieldMapper = fm
 	}
 }
 
 func WithComma(comma rune) MapperOption {
-	return func(m *mapper) {
+	return func(m *Mapper) {
 		m.Comma = comma
 	}
 }
 
 func WithMark(mark rune) MapperOption {
-	return func(m *mapper) {
+	return func(m *Mapper) {
 		m.Mark = mark
 	}
 }

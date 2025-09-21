@@ -11,7 +11,7 @@ type Record struct {
 }
 
 func ExampleSimple() {
-	var ma = Mapper(Record{}, "*")
+	var ma = New(Record{}, "*")
 
 	db := sql.DB{}
 
@@ -41,7 +41,7 @@ func ExampleMapper() {
 		Time:        time.Now(),
 		Description: "an activity",
 	}
-	mapper := Mapper(Activity{}, "*")
+	mapper := New(Activity{}, "*")
 	db.Exec(`INSERT INTO activities VALUES(`+mapper.Marks()+`);`, mapper.Values(a)...)
 	// like db.Exec(`INSERT INTO activities VALUES(id, time, description);`, a.ID, a.Time, a.Description)
 
@@ -51,7 +51,7 @@ func ExampleMapper() {
 	row.Scan(mapper.Addrs(b)...)
 	// like row.Scan(&b.ID, &b.Time, &b.Description)
 
-	pmapper := Mapper(Activity{}, "time")
+	pmapper := New(Activity{}, "time")
 
 	c := new(Activity)
 

@@ -13,7 +13,7 @@ func TestKeys(t *testing.T) {
 		b int32
 	}
 
-	res := Mapper(M{}, "*").Columns()
+	res := New(M{}, "*").Columns()
 	is.Equal(res, []string{"a"})
 }
 
@@ -25,7 +25,7 @@ func TestValues(t *testing.T) {
 	}
 
 	m := new(M)
-	vs := Mapper(M{}, "*").Addrs(m)
+	vs := New(M{}, "*").Addrs(m)
 	a := vs[0]
 	as, ok := a.(*string)
 	is.True(ok)
@@ -39,7 +39,7 @@ func TestTag(t *testing.T) {
 		A string `mapper:"b"`
 	}
 
-	dut := Mapper(M{}, "*")
+	dut := New(M{}, "*")
 	is.Equal(dut.Columns(), []string{"b"})
 }
 
@@ -50,7 +50,7 @@ func TestDefaultFieldMapper(t *testing.T) {
 		Ab string
 	}
 
-	dut := Mapper(M{}, "*")
+	dut := New(M{}, "*")
 	is.Equal(dut.Columns(), []string{"a", "ab"})
 }
 
@@ -68,7 +68,7 @@ func TestMapperDuplicate(t *testing.T) {
 		B string
 	}
 
-	Mapper(M{}, "*")
+	New(M{}, "*")
 }
 
 func TestMapperWithKey(t *testing.T) {
@@ -83,7 +83,7 @@ func TestMapperWithKey(t *testing.T) {
 		E        string `blah:"42"`
 	}
 
-	mapper := MapperWithKey(M{}, "blah", "*")
+	mapper := NewWithKey(M{}, "blah", "*")
 
 	is.Equal(mapper.Columns(), []string{"d_84", "b", "homeaway", "good_bye", "1", "42"})
 }
@@ -95,7 +95,7 @@ func TestMapperSubset(t *testing.T) {
 		B string
 	}
 
-	dut := Mapper(M{}, "a")
+	dut := New(M{}, "a")
 	is.Equal(dut.Columns(), []string{"a"})
 }
 
@@ -113,5 +113,5 @@ func TestMapperUnknownField(t *testing.T) {
 		B string
 	}
 
-	Mapper(M{}, "a", "c")
+	New(M{}, "a", "c")
 }

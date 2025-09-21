@@ -17,8 +17,8 @@ type FieldMapper func(field string) string
 
 var Direct FieldMapper = func(field string) string { return field }
 
-// mapper carries mapping between database columns' name and go types.
-type mapper struct {
+// Mapper carries mapping between database columns' name and go types.
+type Mapper struct {
 	fields []int
 	cols   []string
 	target reflect.Type
@@ -40,7 +40,7 @@ type mapper struct {
 	FieldMapper FieldMapper
 }
 
-// Mapper maps columns from target fields, and provides helper functions around them.
+// New maps columns from target fields, and provides helper functions around them.
 // It does field resolution in this call: consider putting it early in your
 // runtime to fail fast if some columns are mistyped.
 // target fields are first transformed with FieldMapper, then compared against
@@ -56,12 +56,12 @@ type mapper struct {
 //
 // You can change Comma, Mark, FieldMapper after instanciation with direct access or
 // [SetOptions].
-func Mapper(target any, columns ...string) *mapper {
-	return MapperWithKey(target, "mapper", columns...)
+func New(target any, columns ...string) *Mapper {
+	return NewWithKey(target, "mapper", columns...)
 }
 
-// MapperWithKey changes the default tag.
-func MapperWithKey(target any, key string, columns ...string) *mapper {
+// NewWithKey changes the default tag.
+func NewWithKey(target any, key string, columns ...string) *Mapper {
 	if key == "" {
 		panic("Mapper MUST have a non empty struct tag key.")
 	}
@@ -73,7 +73,7 @@ func MapperWithKey(target any, key string, columns ...string) *mapper {
 	if k != reflect.Struct {
 		panic("Mapper first argument MUST be a struct or a struct pointer")
 	}
-	m := &mapper{
+	m := &Mapper{
 		Comma:       ',',
 		Mark:        '?',
 		FieldMapper: strings.ToLower,
@@ -132,14 +132,14 @@ func MapperWithKey(target any, key string, columns ...string) *mapper {
 	return m
 }
 
-func (m *mapper) Columns() []string {
+func (m *Mapper) Columns() []string {
 	return m.cols
 }
 
 // ColumnsString return a string suitable to be used in a Select query, in the form
 // column1,column2,column3
 // If you need to prefix those columns, use [ColumnsStringPrefix] instead.
-func (m *mapper) ColumnsString() string {
+func (m *Mapper) ColumnsString() string {
 	if len(m.cols) == 1 {
 		return m.cols[0]
 	}
@@ -159,7 +159,7 @@ func (m *mapper) ColumnsString() string {
 	return b.String()
 }
 
-func (m *mapper) ColumnsStringPrefix(prefix string) string {
+func (m *Mapper) ColumnsStringPrefix(prefix string) string {
 	if len(m.cols) == 1 {
 		return prefix + m.cols[0]
 	}
@@ -183,7 +183,7 @@ func (m *mapper) ColumnsStringPrefix(prefix string) string {
 // dest must be a struct pointer.
 // So if dest := &struct{a int}, Addrs will return [{*int}].
 // TODO(dmo) dest == nil reuses Mapper first argument
-func (m *mapper) Addrs(dest any) (res []any) {
+func (m *Mapper) Addrs(dest any) (res []any) {
 	v := reflect.ValueOf(dest)
 	if v.Type().Kind() != reflect.Pointer {
 		panic("destination not a pointer")
@@ -201,7 +201,7 @@ func (m *mapper) Addrs(dest any) (res []any) {
 
 // Values of dest as a slice of interfaces. dest MUST be a struct or a pointer
 // to a struct.
-func (m *mapper) Values(dest any) (res []any) {
+func (m *Mapper) Values(dest any) (res []any) {
 	v := reflect.ValueOf(dest) // dest ?
 	if reflect.TypeOf(dest).Kind() == reflect.Pointer {
 		v = v.Elem()
@@ -218,7 +218,7 @@ func (m *mapper) Values(dest any) (res []any) {
 // Marks returns a string of n Mark separated by Comma, where n is number of
 // mapped fields.
 // So then Mapper(T, "a", "b").Marks() = "?,?"
-func (m *mapper) Marks() string {
+func (m *Mapper) Marks() string {
 	if len(m.cols) == 1 {
 		return string(m.Mark)
 	}
